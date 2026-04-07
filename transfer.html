@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartBank — Transfer Money</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07090f;--surface:#0e1420;--surface2:#141c2e;
+  --accent:#00e5b0;--accent-dim:rgba(0,229,176,0.1);--accent-glow:rgba(0,229,176,0.25);
+  --gold:#f0c040;--text:#eef2ff;--muted:#5a6a8a;--muted2:#8896b0;
+  --border:rgba(255,255,255,0.06);--border-hover:rgba(0,229,176,0.4);--red:#ff4f72;--blue:#4f8fff;
+}
+html,body{min-height:100%;font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(0,229,176,0.07) 0%,transparent 70%);top:-100px;right:-100px;animation-duration:14s;}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(100,80,255,0.06) 0%,transparent 70%);bottom:-80px;left:-80px;animation-duration:10s;animation-direction:alternate-reverse;}
+.grid-overlay{position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+@keyframes drift{0%{transform:translate(0,0) scale(1);}100%{transform:translate(30px,20px) scale(1.08);}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+
+/* Sidebar — identical to dashboard */
+.sidebar{width:240px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;padding:28px 0;}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 24px 32px;}
+.logo-mark{width:38px;height:38px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 20px var(--accent-glow);}
+.logo-mark svg{width:20px;height:20px;}
+.logo-text{font-size:18px;font-weight:700;}
+.logo-text em{color:var(--accent);font-style:normal;}
+.nav-section{padding:0 12px;margin-bottom:8px;}
+.nav-label{font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);letter-spacing:1px;padding:0 12px;margin-bottom:8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;font-size:14px;color:var(--muted2);cursor:pointer;transition:all .2s;text-decoration:none;margin-bottom:2px;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sidebar-bottom{margin-top:auto;padding:0 12px;}
+.user-card{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;}
+.avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#00b4d8);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#07090f;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-name{font-size:13px;font-weight:600;}
+.user-acc{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;}
+
+.main{margin-left:240px;flex:1;padding:32px;max-width:calc(100% - 240px);}
+.page-title{font-size:24px;font-weight:700;margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:32px;}
+.page-title span{color:var(--accent);}
+
+.transfer-layout{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start;}
+
+/* Transfer form card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;animation:slideUp .6s cubic-bezier(.16,1,.3,1) both;}
+
+/* Tab switcher */
+.tabs{display:flex;gap:4px;background:var(--surface2);border-radius:12px;padding:4px;margin-bottom:28px;}
+.tab{flex:1;padding:10px;border-radius:9px;font-size:13px;font-weight:500;text-align:center;cursor:pointer;color:var(--muted2);transition:all .2s;border:none;background:transparent;font-family:'Sora',sans-serif;}
+.tab.active{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+
+/* Recipient search */
+.recipient-label{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;}
+.search-wrap{position:relative;margin-bottom:20px;}
+.search-wrap input{
+  width:100%;background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:12px;padding:13px 16px 13px 44px;
+  color:var(--text);font-size:14px;font-family:'Sora',sans-serif;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-dim);}
+.search-wrap input::placeholder{color:var(--muted);}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);}
+
+/* Recent contacts */
+.contacts-row{display:flex;gap:14px;margin-bottom:24px;overflow-x:auto;padding-bottom:4px;}
+.contact-chip{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;flex-shrink:0;
+}
+.contact-chip:hover .contact-av{border-color:var(--accent);}
+.contact-av{
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;color:#07090f;
+  border:2px solid transparent;transition:border-color .2s;
+}
+.contact-name{font-size:11px;color:var(--muted2);text-align:center;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.contact-chip.selected .contact-av{border-color:var(--accent);box-shadow:0 0 12px var(--accent-glow);}
+
+/* Selected recipient */
+.recipient-card{
+  background:var(--surface2);border:1.5px solid var(--border-hover);border-radius:14px;
+  padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:20px;
+  display:none;
+}
+.recipient-card.show{display:flex;}
+.rec-av{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#07090f;flex-shrink:0;}
+.rec-info{flex:1;}
+.rec-name{font-size:14px;font-weight:600;}
+.rec-bank{font-size:12px;color:var(--muted);}
+.rec-verified{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--accent);margin-top:2px;}
+.change-btn{font-size:12px;color:var(--muted);cursor:pointer;transition:color .2s;background:none;border:none;font-family:'Sora',sans-serif;}
+.change-btn:hover{color:var(--accent);}
+
+/* Amount input */
+.amount-wrap{margin-bottom:20px;}
+.amount-box{
+  background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;
+  padding:20px 20px 16px;transition:border-color .2s;position:relative;
+}
+.amount-box:focus-within{border-color:var(--accent);}
+.amount-currency{font-size:13px;color:var(--muted);margin-bottom:4px;font-family:'Space Mono',monospace;}
+.amount-row{display:flex;align-items:center;gap:8px;}
+.amount-prefix{font-size:28px;font-weight:700;color:var(--muted);flex-shrink:0;}
+.amount-input{
+  flex:1;background:transparent;border:none;outline:none;
+  font-size:32px;font-weight:700;color:var(--text);
+  font-family:'Sora',sans-serif;width:100%;
+}
+.amount-input::placeholder{color:var(--muted);}
+.amount-sub{display:flex;justify-content:space-between;margin-top:8px;}
+.bal-info{font-size:12px;color:var(--muted);}
+.bal-info span{color:var(--accent);}
+
+/* Quick amounts */
+.quick-amounts{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+.qa{
+  padding:7px 14px;border-radius:20px;border:1px solid var(--border);
+  font-size:12px;font-weight:500;color:var(--muted2);cursor:pointer;
+  transition:all .2s;background:transparent;font-family:'Sora',sans-serif;
+}
+.qa:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+
+/* Field */
+.field{margin-bottom:16px;}
+.field label{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:8px;}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:12px;padding:12px 16px;color:var(--text);font-size:14px;
+  font-family:'Sora',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-dim);}
+.field select option{background:var(--surface2);}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted);}
+
+/* MPIN dots */
+.mpin-row{display:flex;gap:10px;justify-content:center;margin:8px 0;}
+.mpin-dot{
+  width:48px;height:48px;border-radius:12px;
+  background:var(--surface2);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:700;transition:all .2s;
+}
+.mpin-dot.filled{border-color:var(--accent);color:var(--accent);}
+.mpin-input{position:absolute;opacity:0;pointer-events:none;width:0;height:0;}
+
+/* Submit btn */
+.btn-submit{
+  width:100%;padding:15px;background:var(--accent);border:none;
+  border-radius:14px;color:#07090f;font-size:15px;font-weight:700;
+  font-family:'Sora',sans-serif;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .15s,box-shadow .2s,opacity .2s;
+  box-shadow:0 4px 20px var(--accent-glow);
+}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 8px 30px var(--accent-glow);}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+/* Right panel */
+.fee-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;animation:slideUp .6s .1s cubic-bezier(.16,1,.3,1) both;margin-bottom:20px;}
+.fee-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.fee-row:last-child{border-bottom:none;}
+.fee-label{color:var(--muted2);}
+.fee-val{font-weight:600;}
+.fee-total .fee-label{color:var(--text);font-weight:600;font-size:14px;}
+.fee-total .fee-val{color:var(--accent);font-size:16px;}
+
+.history-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;animation:slideUp .6s .15s cubic-bezier(.16,1,.3,1) both;}
+.hist-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.hist-item:last-child{border-bottom:none;padding-bottom:0;}
+.hist-item:first-child{padding-top:0;}
+.hist-av{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#07090f;flex-shrink:0;}
+.hist-info{flex:1;min-width:0;}
+.hist-name{font-size:13px;font-weight:500;}
+.hist-date{font-size:11px;color:var(--muted);}
+.hist-amt{font-size:13px;font-weight:700;color:var(--red);}
+
+/* Success overlay */
+.success-overlay{position:fixed;inset:0;background:rgba(7,9,15,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .4s;backdrop-filter:blur(10px);}
+.success-overlay.show{opacity:1;pointer-events:all;}
+.success-icon{width:80px;height:80px;background:var(--accent-dim);border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px;animation:popIn .5s cubic-bezier(.16,1,.3,1) both;}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+.success-ref{font-size:12px;font-family:'Space Mono',monospace;color:var(--muted);background:var(--surface2);padding:8px 16px;border-radius:8px;margin-top:8px;margin-bottom:20px;}
+.btn-done{padding:13px 32px;background:var(--accent);border:none;border-radius:12px;color:#07090f;font-size:14px;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;}
+
+.spinner{width:18px;height:18px;border:2px solid rgba(7,9,15,0.3);border-top-color:#07090f;border-radius:50%;display:none;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+<div class="grid-overlay"></div>
+
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00e5b0" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2 style="font-size:22px;font-weight:700;margin-bottom:6px;">Transfer Successful!</h2>
+  <p style="color:var(--muted);font-size:14px;" id="successMsg">NPR 5,000 sent to Suman Thapa</p>
+  <div class="success-ref" id="successRef">REF: SB2026040300001</div>
+  <button class="btn-done" onclick="closeSucessOverlay()">Back to Dashboard</button>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#07090f" stroke-width="2.5" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <div class="logo-text">Smart<em>Bank</em></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">MAIN</div>
+      <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a class="nav-item active" href="transfer.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>Transfer</a>
+      <a class="nav-item" href="loan.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Loan / EMI</a>
+      <a class="nav-item" href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">MORE</div>
+      <a class="nav-item" href="statements.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Statements</a>
+      <a class="nav-item" href="analytics.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>Analytics</a>
+      <a class="nav-item" href="support.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Support<span class="nav-badge">2</span></a>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-card">
+        <div class="avatar">RK</div>
+        <div class="user-info"><div class="user-name">Ramesh Kumar</div><div class="user-acc">9800123456</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-title">Send <span>Money</span></div>
+    <div class="page-sub">Transfer funds instantly to any bank account in Nepal</div>
+
+    <div class="transfer-layout">
+      <!-- Form -->
+      <div class="card">
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this,'bank')">Bank Transfer</button>
+          <button class="tab" onclick="switchTab(this,'mobile')">Mobile / eSewa</button>
+          <button class="tab" onclick="switchTab(this,'qr')">QR Pay</button>
+        </div>
+
+        <!-- Recent contacts -->
+        <div class="recipient-label">Recent Contacts</div>
+        <div class="contacts-row">
+          <div class="contact-chip" onclick="selectContact(this,'Suman Thapa','Nabil Bank','ST','#00e5b0')">
+            <div class="contact-av" style="background:linear-gradient(135deg,#00e5b0,#00b4d8);">ST</div>
+            <div class="contact-name">Suman</div>
+          </div>
+          <div class="contact-chip" onclick="selectContact(this,'Priya Sharma','NIC Asia Bank','PS','#a78bfa')">
+            <div class="contact-av" style="background:linear-gradient(135deg,#a78bfa,#7c6ef5);">PS</div>
+            <div class="contact-name">Priya</div>
+          </div>
+          <div class="contact-chip" onclick="selectContact(this,'Bikash Rai','Himalayan Bank','BR','#f0c040')">
+            <div class="contact-av" style="background:linear-gradient(135deg,#f0c040,#e09020);">BR</div>
+            <div class="contact-name">Bikash</div>
+          </div>
+          <div class="contact-chip" onclick="selectContact(this,'Anita KC','Everest Bank','AK','#ff4f72')">
+            <div class="contact-av" style="background:linear-gradient(135deg,#ff4f72,#cc3355);">AK</div>
+            <div class="contact-name">Anita</div>
+          </div>
+          <div class="contact-chip" onclick="selectContact(this,'Rohan Magar','Laxmi Bank','RM','#4f8fff')">
+            <div class="contact-av" style="background:linear-gradient(135deg,#4f8fff,#3366cc);">RM</div>
+            <div class="contact-name">Rohan</div>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-wrap">
+          <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          <input type="text" placeholder="Search by name, account no. or mobile..." id="recipientSearch"/>
+        </div>
+
+        <!-- Selected recipient -->
+        <div class="recipient-card" id="recipientCard">
+          <div class="rec-av" id="recAv" style="background:linear-gradient(135deg,#00e5b0,#00b4d8);">ST</div>
+          <div class="rec-info">
+            <div class="rec-name" id="recName">Suman Thapa</div>
+            <div class="rec-bank" id="recBank">Nabil Bank • Acc: ****4521</div>
+            <div class="rec-verified"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Verified account</div>
+          </div>
+          <button class="change-btn" onclick="clearRecipient()">Change</button>
+        </div>
+
+        <!-- Amount -->
+        <div class="amount-wrap">
+          <div class="amount-box">
+            <div class="amount-currency">NEPALESE RUPEE (NPR)</div>
+            <div class="amount-row">
+              <div class="amount-prefix">Rs.</div>
+              <input class="amount-input" type="number" id="amountInput" placeholder="0" oninput="updateFee()"/>
+            </div>
+          </div>
+          <div class="amount-sub">
+            <div class="bal-info">Available: <span>NPR 1,24,580</span></div>
+            <div class="bal-info" id="feeNote">No fee for SmartBank transfers</div>
+          </div>
+        </div>
+
+        <!-- Quick amounts -->
+        <div class="quick-amounts">
+          <button class="qa" onclick="setAmount(500)">+500</button>
+          <button class="qa" onclick="setAmount(1000)">+1,000</button>
+          <button class="qa" onclick="setAmount(5000)">+5,000</button>
+          <button class="qa" onclick="setAmount(10000)">+10,000</button>
+          <button class="qa" onclick="setAmount(25000)">+25,000</button>
+        </div>
+
+        <div class="field">
+          <label>Transfer Purpose</label>
+          <select id="purpose">
+            <option value="">Select purpose</option>
+            <option>Personal Transfer</option>
+            <option>Business Payment</option>
+            <option>Family Support</option>
+            <option>Loan Repayment</option>
+            <option>Education Fees</option>
+            <option>Medical Expenses</option>
+            <option>Rent Payment</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Remarks (optional)</label>
+          <input type="text" placeholder="Add a note for the recipient..." id="remarks"/>
+        </div>
+
+        <div class="field">
+          <label>MPIN Verification</label>
+          <div style="position:relative;">
+            <div class="mpin-row" id="mpinDots">
+              <div class="mpin-dot" id="d0">·</div>
+              <div class="mpin-dot" id="d1">·</div>
+              <div class="mpin-dot" id="d2">·</div>
+              <div class="mpin-dot" id="d3">·</div>
+              <div class="mpin-dot" id="d4">·</div>
+              <div class="mpin-dot" id="d5">·</div>
+            </div>
+            <input class="mpin-input" type="password" id="mpinInput" maxlength="6" oninput="updateMpin()" inputmode="numeric" pattern="[0-9]*"/>
+          </div>
+          <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--muted);">Click above and enter your 6-digit MPIN</div>
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="handleTransfer()">
+          <span id="btnText">Confirm Transfer</span>
+          <svg id="btnArrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <div class="spinner" id="spinner"></div>
+        </button>
+      </div>
+
+      <!-- Right panel -->
+      <div>
+        <div class="fee-card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px;">Transfer Summary</div>
+          <div class="fee-row"><span class="fee-label">Transfer Amount</span><span class="fee-val" id="sumAmount">NPR 0</span></div>
+          <div class="fee-row"><span class="fee-label">Service Charge</span><span class="fee-val" id="sumFee">NPR 0</span></div>
+          <div class="fee-row"><span class="fee-label">VAT (13%)</span><span class="fee-val" id="sumVat">NPR 0</span></div>
+          <div class="fee-row fee-total"><span class="fee-label">Total Debit</span><span class="fee-val" id="sumTotal">NPR 0</span></div>
+        </div>
+
+        <div class="history-card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px;">Recent Transfers</div>
+          <div class="hist-item">
+            <div class="hist-av" style="background:linear-gradient(135deg,#a78bfa,#7c6ef5);">PS</div>
+            <div class="hist-info"><div class="hist-name">Priya Sharma</div><div class="hist-date">Mar 30 · NIC Asia</div></div>
+            <div class="hist-amt">-3,500</div>
+          </div>
+          <div class="hist-item">
+            <div class="hist-av" style="background:linear-gradient(135deg,#00e5b0,#00b4d8);">ST</div>
+            <div class="hist-info"><div class="hist-name">Suman Thapa</div><div class="hist-date">Mar 25 · Nabil</div></div>
+            <div class="hist-amt">-5,000</div>
+          </div>
+          <div class="hist-item">
+            <div class="hist-av" style="background:linear-gradient(135deg,#f0c040,#e09020);">BR</div>
+            <div class="hist-info"><div class="hist-name">Bikash Rai</div><div class="hist-date">Mar 18 · HBL</div></div>
+            <div class="hist-amt">-2,000</div>
+          </div>
+          <div class="hist-item">
+            <div class="hist-av" style="background:linear-gradient(135deg,#4f8fff,#3366cc);">RM</div>
+            <div class="hist-info"><div class="hist-name">Rohan Magar</div><div class="hist-date">Mar 10 · Laxmi</div></div>
+            <div class="hist-amt">-8,000</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+let selectedRecipient = null;
+let mpinValue = '';
+let transferMode = 'bank';
+
+const contacts = [
+  {name:'Suman Thapa',bank:'Nabil Bank',init:'ST',color:'#00e5b0,#00b4d8'},
+  {name:'Priya Sharma',bank:'NIC Asia Bank',init:'PS',color:'#a78bfa,#7c6ef5'},
+  {name:'Bikash Rai',bank:'Himalayan Bank',init:'BR',color:'#f0c040,#e09020'},
+  {name:'Anita KC',bank:'Everest Bank',init:'AK',color:'#ff4f72,#cc3355'},
+  {name:'Rohan Magar',bank:'Laxmi Bank',init:'RM',color:'#4f8fff,#3366cc'},
+];
+
+function selectContact(el, name, bank, init, color) {
+  document.querySelectorAll('.contact-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRecipient = {name, bank, init, color};
+  document.getElementById('recName').textContent = name;
+  document.getElementById('recBank').textContent = bank + ' • Acc: ****' + Math.floor(1000+Math.random()*9000);
+  document.getElementById('recAv').textContent = init;
+  document.getElementById('recAv').style.background = `linear-gradient(135deg,${color})`;
+  document.getElementById('recipientCard').classList.add('show');
+}
+
+function clearRecipient() {
+  selectedRecipient = null;
+  document.getElementById('recipientCard').classList.remove('show');
+  document.querySelectorAll('.contact-chip').forEach(c => c.classList.remove('selected'));
+}
+
+function setAmount(val) {
+  document.getElementById('amountInput').value = val;
+  updateFee();
+}
+
+function updateFee() {
+  const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+  let fee = 0;
+  if (amt > 0 && amt <= 5000) fee = 0;
+  else if (amt <= 25000) fee = 25;
+  else if (amt <= 100000) fee = 50;
+  else fee = 100;
+  const vat = Math.round(fee * 0.13);
+  const total = amt + fee + vat;
+  document.getElementById('sumAmount').textContent = 'NPR ' + amt.toLocaleString('en-IN');
+  document.getElementById('sumFee').textContent = 'NPR ' + fee;
+  document.getElementById('sumVat').textContent = 'NPR ' + vat;
+  document.getElementById('sumTotal').textContent = 'NPR ' + total.toLocaleString('en-IN');
+  document.getElementById('feeNote').textContent = fee === 0 ? 'No fee for amounts up to NPR 5,000' : `Service charge: NPR ${fee}`;
+}
+
+function updateMpin() {
+  const val = document.getElementById('mpinInput').value;
+  mpinValue = val;
+  for(let i=0;i<6;i++){
+    const dot = document.getElementById('d'+i);
+    if(i < val.length){dot.textContent='●';dot.classList.add('filled');}
+    else{dot.textContent='·';dot.classList.remove('filled');}
+  }
+}
+
+document.getElementById('mpinDots').addEventListener('click', () => {
+  document.getElementById('mpinInput').focus();
+});
+
+function switchTab(btn, type) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  transferMode = type;
+}
+
+async function handleTransfer() {
+  const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+  if (!selectedRecipient && transferMode !== 'qr') { alert('Please select a recipient'); return; }
+  if (!selectedRecipient && transferMode === 'qr') {
+    selectedRecipient = { name: 'QR Merchant', bank: 'QR Payment', init: 'QR', color:'#00e5b0,#00b4d8' };
+  }
+  if (amt <= 0) { alert('Please enter an amount'); return; }
+  if (mpinValue.length !== 6) { alert('Please enter your 6-digit MPIN'); return; }
+
+  document.getElementById('btnText').textContent = 'Processing...';
+  document.getElementById('btnArrow').style.display = 'none';
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('submitBtn').disabled = true;
+
+  try {
+    const fee = parseFloat((document.getElementById('sumFee').textContent || '0').replace(/[^\d.-]/g,'')) || 0;
+    const vat = parseFloat((document.getElementById('sumVat').textContent || '0').replace(/[^\d.-]/g,'')) || 0;
+    const res = await fetch('api.php?action=transfer',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        recipientName:selectedRecipient.name,
+        recipientBank:selectedRecipient.bank,
+        amount:amt,
+        fee:fee,
+        vat:vat,
+        purpose:document.getElementById('purpose').value,
+        remarks:document.getElementById('remarks').value,
+        mode:transferMode
+      })
+    });
+    const data = await res.json();
+    if(!data.ok){ throw new Error(data.error || 'Transfer failed'); }
+    const ref = data.refNo;
+    document.getElementById('successMsg').textContent = `NPR ${amt.toLocaleString('en-IN')} sent to ${selectedRecipient.name}`;
+    document.getElementById('successRef').textContent = 'REF: ' + ref;
+    document.getElementById('successOverlay').classList.add('show');
+  } catch(err){
+    alert(err.message || 'Transfer failed');
+    document.getElementById('btnText').textContent = 'Confirm Transfer';
+    document.getElementById('btnArrow').style.display = '';
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('submitBtn').disabled = false;
+  }
+}
+
+function closeSucessOverlay() {
+  document.getElementById('successOverlay').classList.remove('show');
+  document.getElementById('btnText').textContent = 'Confirm Transfer';
+  document.getElementById('btnArrow').style.display = '';
+  document.getElementById('spinner').style.display = 'none';
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('amountInput').value = '';
+  document.getElementById('mpinInput').value = '';
+  mpinValue = '';
+  updateMpin(); updateFee();
+  clearRecipient();
+}
+</script>
+</body>
+</html>

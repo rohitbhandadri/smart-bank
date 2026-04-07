@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartBank — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07090f;
+  --surface:#0e1420;
+  --surface2:#141c2e;
+  --accent:#00e5b0;
+  --accent-dim:rgba(0,229,176,0.1);
+  --accent-glow:rgba(0,229,176,0.25);
+  --gold:#f0c040;
+  --text:#eef2ff;
+  --muted:#5a6a8a;
+  --muted2:#8896b0;
+  --border:rgba(255,255,255,0.06);
+  --border-hover:rgba(0,229,176,0.4);
+  --red:#ff4f72;
+  --blue:#4f8fff;
+  --purple:#a78bfa;
+}
+html,body{min-height:100%;font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);}
+
+/* background */
+.bg-orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(0,229,176,0.07) 0%,transparent 70%);top:-100px;right:-100px;animation-duration:14s;}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(100,80,255,0.06) 0%,transparent 70%);bottom:-80px;left:-80px;animation-duration:10s;animation-direction:alternate-reverse;}
+.grid-overlay{position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+@keyframes drift{0%{transform:translate(0,0) scale(1);}100%{transform:translate(30px,20px) scale(1.08);}}
+
+/* layout */
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+
+/* sidebar */
+.sidebar{
+  width:240px;flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:100;
+  padding:28px 0;
+}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 24px 32px;}
+.logo-mark{width:38px;height:38px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 20px var(--accent-glow);}
+.logo-mark svg{width:20px;height:20px;}
+.logo-text{font-size:18px;font-weight:700;}
+.logo-text em{color:var(--accent);font-style:normal;}
+
+.nav-section{padding:0 12px;margin-bottom:8px;}
+.nav-label{font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);letter-spacing:1px;padding:0 12px;margin-bottom:8px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 12px;border-radius:12px;
+  font-size:14px;color:var(--muted2);
+  cursor:pointer;transition:all .2s;
+  text-decoration:none;margin-bottom:2px;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+
+.sidebar-bottom{margin-top:auto;padding:0 12px;}
+.user-card{
+  display:flex;align-items:center;gap:10px;
+  padding:12px;border-radius:12px;
+  background:var(--surface2);border:1px solid var(--border);
+  cursor:pointer;transition:border-color .2s;
+}
+.user-card:hover{border-color:var(--border-hover);}
+.avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#00b4d8);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#07090f;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-acc{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;}
+
+/* main */
+.main{margin-left:240px;flex:1;padding:32px;}
+
+/* topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
+.page-title{font-size:24px;font-weight:700;}
+.page-title span{color:var(--accent);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.notif-btn{
+  width:40px;height:40px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:border-color .2s;position:relative;
+}
+.notif-btn:hover{border-color:var(--border-hover);}
+.notif-dot{position:absolute;top:8px;right:8px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--bg);}
+.date-chip{font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:8px 14px;border-radius:10px;font-family:'Space Mono',monospace;}
+
+/* balance card */
+.balance-card{
+  background:linear-gradient(135deg,#0e2a20 0%,#0a1f2e 100%);
+  border:1px solid rgba(0,229,176,0.2);
+  border-radius:24px;padding:32px;
+  position:relative;overflow:hidden;margin-bottom:24px;
+  animation:slideUp .6s cubic-bezier(.16,1,.3,1) both;
+}
+.balance-card::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,229,176,0.15) 0%,transparent 70%);
+}
+.balance-card::after{
+  content:'SMARTBANK';position:absolute;bottom:20px;right:24px;
+  font-size:60px;font-weight:800;letter-spacing:4px;
+  color:rgba(0,229,176,0.04);font-family:'Space Mono',monospace;
+  pointer-events:none;
+}
+.balance-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;}
+.balance-label{font-size:12px;color:rgba(0,229,176,0.6);letter-spacing:.8px;margin-bottom:6px;font-family:'Space Mono',monospace;}
+.balance-amount{font-size:42px;font-weight:700;letter-spacing:-1px;}
+.balance-amount .currency{font-size:22px;font-weight:500;color:var(--accent);margin-right:4px;}
+.balance-change{display:flex;align-items:center;gap:5px;font-size:13px;color:#00e5b0;background:rgba(0,229,176,0.1);padding:4px 10px;border-radius:20px;margin-top:8px;width:fit-content;}
+.acc-chip{background:rgba(0,229,176,0.1);border:1px solid rgba(0,229,176,0.2);border-radius:12px;padding:10px 16px;text-align:right;}
+.acc-chip-label{font-size:10px;color:rgba(0,229,176,0.5);letter-spacing:.6px;margin-bottom:4px;font-family:'Space Mono',monospace;}
+.acc-chip-num{font-size:14px;font-weight:600;color:var(--accent);font-family:'Space Mono',monospace;}
+.acc-chip-type{font-size:11px;color:var(--muted);}
+.balance-actions{display:flex;gap:12px;position:relative;z-index:1;}
+.bal-btn{
+  flex:1;padding:13px;border-radius:14px;
+  font-size:13px;font-weight:600;font-family:'Sora',sans-serif;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  text-decoration:none;
+}
+.bal-btn-primary{background:var(--accent);color:#07090f;border:none;}
+.bal-btn-primary:hover{box-shadow:0 6px 24px var(--accent-glow);transform:translateY(-1px);}
+.bal-btn-secondary{background:transparent;color:var(--accent);border:1.5px solid rgba(0,229,176,0.3);}
+.bal-btn-secondary:hover{background:var(--accent-dim);border-color:var(--accent);}
+
+/* stats row */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;
+  padding:20px;animation:slideUp .6s cubic-bezier(.16,1,.3,1) both;
+}
+.stat-card:nth-child(1){animation-delay:.05s;}
+.stat-card:nth-child(2){animation-delay:.1s;}
+.stat-card:nth-child(3){animation-delay:.15s;}
+.stat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.stat-icon.green{background:rgba(0,229,176,0.1);}
+.stat-icon.red{background:rgba(255,79,114,0.1);}
+.stat-icon.blue{background:rgba(79,143,255,0.1);}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.4px;}
+.stat-amount{font-size:22px;font-weight:700;}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* grid 2col */
+.grid-2{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start;}
+
+/* transactions */
+.section-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:24px;animation:slideUp .6s .2s cubic-bezier(.16,1,.3,1) both;
+}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.section-title{font-size:16px;font-weight:600;}
+.see-all{font-size:13px;color:var(--accent);cursor:pointer;transition:opacity .2s;text-decoration:none;}
+.see-all:hover{opacity:.7;}
+
+.txn-item{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 0;border-bottom:1px solid var(--border);
+  transition:background .15s;cursor:pointer;
+}
+.txn-item:last-child{border-bottom:none;padding-bottom:0;}
+.txn-item:first-child{padding-top:0;}
+.txn-icon{
+  width:42px;height:42px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:18px;
+}
+.txn-info{flex:1;min-width:0;}
+.txn-name{font-size:14px;font-weight:500;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.txn-date{font-size:12px;color:var(--muted);}
+.txn-amount{font-size:15px;font-weight:700;white-space:nowrap;}
+.txn-amount.credit{color:var(--accent);}
+.txn-amount.debit{color:var(--red);}
+.txn-tag{font-size:10px;padding:2px 8px;border-radius:20px;margin-top:3px;display:inline-block;}
+.txn-tag.food{background:rgba(240,192,64,0.15);color:var(--gold);}
+.txn-tag.transfer{background:rgba(79,143,255,0.15);color:var(--blue);}
+.txn-tag.salary{background:rgba(0,229,176,0.15);color:var(--accent);}
+.txn-tag.utility{background:rgba(167,139,250,0.15);color:var(--purple);}
+.txn-tag.atm{background:rgba(255,79,114,0.15);color:var(--red);}
+
+/* quick actions */
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.qa-btn{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:16px 10px;text-align:center;cursor:pointer;transition:all .2s;
+  text-decoration:none;color:var(--text);
+  animation:slideUp .6s cubic-bezier(.16,1,.3,1) both;
+}
+.qa-btn:nth-child(1){animation-delay:.05s;}
+.qa-btn:nth-child(2){animation-delay:.1s;}
+.qa-btn:nth-child(3){animation-delay:.15s;}
+.qa-btn:nth-child(4){animation-delay:.2s;}
+.qa-btn:hover{border-color:var(--border-hover);background:var(--surface2);transform:translateY(-2px);}
+.qa-icon{width:44px;height:44px;border-radius:12px;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;}
+.qa-icon svg{width:20px;height:20px;color:var(--accent);}
+.qa-label{font-size:12px;color:var(--muted2);font-weight:500;}
+
+/* mini chart */
+.chart-wrap{margin:16px 0 4px;}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:70px;}
+.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar{width:100%;border-radius:4px 4px 0 0;transition:opacity .2s;cursor:pointer;}
+.bar:hover{opacity:.8;}
+.bar-income{background:var(--accent);}
+.bar-expense{background:rgba(255,79,114,0.5);}
+.bar-label{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;}
+.chart-legend{display:flex;gap:16px;margin-top:10px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted2);}
+.legend-dot{width:8px;height:8px;border-radius:2px;}
+
+/* spending donut placeholder */
+.spend-list{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+.spend-item{display:flex;align-items:center;gap:10px;}
+.spend-bar-wrap{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.spend-bar{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.16,1,.3,1);}
+.spend-name{font-size:12px;color:var(--muted2);width:80px;flex-shrink:0;}
+.spend-pct{font-size:12px;color:var(--muted);width:32px;text-align:right;flex-shrink:0;}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px;}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:transform .3s;}
+  .main{margin-left:0;}
+  .grid-2{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+<div class="grid-overlay"></div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#07090f" stroke-width="2.5" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div class="logo-text">Smart<em>Bank</em></div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">MAIN</div>
+      <a class="nav-item active" href="dashboard.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" href="transfer.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        Transfer
+      </a>
+      <a class="nav-item" href="loan.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Loan / EMI
+      </a>
+      <a class="nav-item" href="profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">MORE</div>
+      <a class="nav-item" href="statements.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        Statements
+      </a>
+      <a class="nav-item" href="analytics.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        Analytics
+      </a>
+      <a class="nav-item" href="support.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+        Support
+        <span class="nav-badge">2</span>
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-card">
+        <div class="avatar">RK</div>
+        <div class="user-info">
+          <div class="user-name">Ramesh Kumar</div>
+          <div class="user-acc">9800123456</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Good morning, <span>Ramesh</span> 👋</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">Here's your financial overview for today</div>
+      </div>
+      <div class="topbar-right">
+        <div class="date-chip" id="dateChip"></div>
+        <div class="notif-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted2)" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Balance Card -->
+    <div class="balance-card">
+      <div class="balance-top">
+        <div>
+          <div class="balance-label">TOTAL BALANCE</div>
+          <div class="balance-amount"><span class="currency">NPR</span><span id="balanceDisplay">1,24,580</span></div>
+          <div class="balance-change">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            +NPR 8,200 this month
+          </div>
+        </div>
+        <div class="acc-chip">
+          <div class="acc-chip-label">ACCOUNT NO.</div>
+          <div class="acc-chip-num">9800 1234 56</div>
+          <div class="acc-chip-type" style="margin-top:4px;">Savings Account</div>
+        </div>
+      </div>
+      <div class="balance-actions">
+        <a class="bal-btn bal-btn-primary" href="transfer.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          Send Money
+        </a>
+        <a class="bal-btn bal-btn-secondary" href="support.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Add Money
+        </a>
+        <a class="bal-btn bal-btn-secondary" href="support.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          Pay Bills
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <a class="qa-btn" href="transfer.html">
+        <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></div>
+        <div class="qa-label">Transfer</div>
+      </a>
+      <a class="qa-btn" href="support.html">
+        <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+        <div class="qa-label">Pay Bills</div>
+      </a>
+      <a class="qa-btn" href="loan.html">
+        <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <div class="qa-label">Loan / EMI</div>
+      </a>
+      <a class="qa-btn" href="support.html">
+        <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+        <div class="qa-label">Cards</div>
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00e5b0" stroke-width="2" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
+        <div class="stat-label">TOTAL INCOME</div>
+        <div class="stat-amount">NPR 52,000</div>
+        <div class="stat-sub">+12% from last month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4f72" stroke-width="2" stroke-linecap="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg></div>
+        <div class="stat-label">TOTAL EXPENSES</div>
+        <div class="stat-amount">NPR 43,800</div>
+        <div class="stat-sub">-5% from last month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f8fff" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <div class="stat-label">ACTIVE LOAN EMI</div>
+        <div class="stat-amount">NPR 12,500</div>
+        <div class="stat-sub">Due on 15th every month</div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid-2">
+      <!-- Transactions -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Recent Transactions</div>
+          <a class="see-all" href="statements.html">See all →</a>
+        </div>
+
+        <div class="txn-item">
+          <div class="txn-icon" style="background:rgba(0,229,176,0.1);font-size:20px;">🏢</div>
+          <div class="txn-info">
+            <div class="txn-name">Salary — TechCorp Pvt. Ltd.</div>
+            <div class="txn-date">Today, 9:00 AM <span class="txn-tag salary">Salary</span></div>
+          </div>
+          <div class="txn-amount credit">+52,000</div>
+        </div>
+        <div class="txn-item">
+          <div class="txn-icon" style="background:rgba(240,192,64,0.1);font-size:20px;">🍜</div>
+          <div class="txn-info">
+            <div class="txn-name">Bhojan Griha Restaurant</div>
+            <div class="txn-date">Yesterday, 7:30 PM <span class="txn-tag food">Food</span></div>
+          </div>
+          <div class="txn-amount debit">-1,450</div>
+        </div>
+        <div class="txn-item">
+          <div class="txn-icon" style="background:rgba(79,143,255,0.1);font-size:20px;">📲</div>
+          <div class="txn-info">
+            <div class="txn-name">eSewa — Suman Thapa</div>
+            <div class="txn-date">Yesterday, 2:15 PM <span class="txn-tag transfer">Transfer</span></div>
+          </div>
+          <div class="txn-amount debit">-5,000</div>
+        </div>
+        <div class="txn-item">
+          <div class="txn-icon" style="background:rgba(167,139,250,0.1);font-size:20px;">💡</div>
+          <div class="txn-info">
+            <div class="txn-name">NEA Electricity Bill</div>
+            <div class="txn-date">Apr 1, 11:00 AM <span class="txn-tag utility">Utility</span></div>
+          </div>
+          <div class="txn-amount debit">-2,300</div>
+        </div>
+        <div class="txn-item">
+          <div class="txn-icon" style="background:rgba(255,79,114,0.1);font-size:20px;">🏧</div>
+          <div class="txn-info">
+            <div class="txn-name">ATM Withdrawal — Putalisadak</div>
+            <div class="txn-date">Mar 31, 6:00 PM <span class="txn-tag atm">ATM</span></div>
+          </div>
+          <div class="txn-amount debit">-10,000</div>
+        </div>
+        <div class="txn-item">
+          <div class="txn-icon" style="background:rgba(0,229,176,0.1);font-size:20px;">💸</div>
+          <div class="txn-info">
+            <div class="txn-name">Received — Priya Sharma</div>
+            <div class="txn-date">Mar 30, 3:45 PM <span class="txn-tag salary">Credit</span></div>
+          </div>
+          <div class="txn-amount credit">+3,500</div>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <!-- Spending chart -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-title">Monthly Overview</div>
+            <span style="font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;">APR 2026</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-bars" id="chartBars"></div>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Income</div>
+              <div class="legend-item"><div class="legend-dot" style="background:rgba(255,79,114,0.5)"></div> Expense</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spending breakdown -->
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-title">Spending Breakdown</div>
+          </div>
+          <div class="spend-list">
+            <div class="spend-item">
+              <div class="spend-name" style="color:var(--muted2);">Food</div>
+              <div class="spend-bar-wrap"><div class="spend-bar" style="width:68%;background:var(--gold);"></div></div>
+              <div class="spend-pct">68%</div>
+            </div>
+            <div class="spend-item">
+              <div class="spend-name" style="color:var(--muted2);">Transfers</div>
+              <div class="spend-bar-wrap"><div class="spend-bar" style="width:45%;background:var(--blue);"></div></div>
+              <div class="spend-pct">45%</div>
+            </div>
+            <div class="spend-item">
+              <div class="spend-name" style="color:var(--muted2);">Utilities</div>
+              <div class="spend-bar-wrap"><div class="spend-bar" style="width:30%;background:var(--purple);"></div></div>
+              <div class="spend-pct">30%</div>
+            </div>
+            <div class="spend-item">
+              <div class="spend-name" style="color:var(--muted2);">ATM Cash</div>
+              <div class="spend-bar-wrap"><div class="spend-bar" style="width:22%;background:var(--red);"></div></div>
+              <div class="spend-pct">22%</div>
+            </div>
+            <div class="spend-item">
+              <div class="spend-name" style="color:var(--muted2);">Others</div>
+              <div class="spend-bar-wrap"><div class="spend-bar" style="width:15%;background:var(--muted);"></div></div>
+              <div class="spend-pct">15%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loan Summary -->
+        <div class="section-card" style="border-color:rgba(79,143,255,0.2);">
+          <div class="section-header">
+            <div class="section-title">Active Loan</div>
+            <a class="see-all" href="loan.html">Details →</a>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-family:'Space Mono',monospace;">HOME LOAN</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:4px;">NPR 15,00,000</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Outstanding: NPR 12,40,000</div>
+          <div style="background:var(--surface2);border-radius:8px;height:8px;overflow:hidden;margin-bottom:8px;">
+            <div style="width:17%;height:100%;background:linear-gradient(90deg,var(--blue),var(--accent));border-radius:8px;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+            <span>17% paid</span><span>Due: Apr 15, 2026</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// Date
+const now = new Date();
+document.getElementById('dateChip').textContent = now.toLocaleDateString('en-NP',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+// Greeting
+const h = now.getHours();
+const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+document.querySelector('.page-title').innerHTML = `${greet}, <span>Ramesh</span> 👋`;
+
+// Mini chart
+const months = ['Oct','Nov','Dec','Jan','Feb','Mar'];
+const income = [38,42,45,40,48,52];
+const expense = [30,35,38,36,42,43];
+const maxVal = Math.max(...income,...expense);
+const bars = document.getElementById('chartBars');
+bars.innerHTML = months.map((m,i) => `
+  <div class="bar-group">
+    <div style="display:flex;flex-direction:column;justify-content:flex-end;height:60px;gap:2px;">
+      <div class="bar bar-income" title="Income: NPR ${income[i]}K" style="height:${(income[i]/maxVal)*52}px;"></div>
+      <div class="bar bar-expense" title="Expense: NPR ${expense[i]}K" style="height:${(expense[i]/maxVal)*52}px;"></div>
+    </div>
+    <div class="bar-label">${m}</div>
+  </div>
+`).join('');
+
+// Animate balance count-up
+function animateCount(el, target, duration=1200) {
+  const start = performance.now();
+  const raw = parseInt(target.replace(/,/g,''));
+  const update = (time) => {
+    const progress = Math.min((time - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(ease * raw);
+    el.textContent = current.toLocaleString('en-IN');
+    if (progress < 1) requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+animateCount(document.getElementById('balanceDisplay'), '124580');
+</script>
+</body>
+</html>

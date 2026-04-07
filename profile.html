@@ -1,0 +1,519 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartBank — Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07090f;--surface:#0e1420;--surface2:#141c2e;
+  --accent:#00e5b0;--accent-dim:rgba(0,229,176,0.1);--accent-glow:rgba(0,229,176,0.25);
+  --text:#eef2ff;--muted:#5a6a8a;--muted2:#8896b0;
+  --border:rgba(255,255,255,0.06);--border-hover:rgba(0,229,176,0.4);
+  --red:#ff4f72;--blue:#4f8fff;--gold:#f0c040;--purple:#a78bfa;
+}
+html,body{min-height:100%;font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(0,229,176,0.07) 0%,transparent 70%);top:-100px;right:-100px;animation-duration:14s;}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(100,80,255,0.06) 0%,transparent 70%);bottom:-80px;left:-80px;animation-duration:10s;animation-direction:alternate-reverse;}
+.grid-overlay{position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+@keyframes drift{0%{transform:translate(0,0);}100%{transform:translate(30px,20px);}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+.sidebar{width:240px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;padding:28px 0;}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 24px 32px;}
+.logo-mark{width:38px;height:38px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 20px var(--accent-glow);}
+.logo-mark svg{width:20px;height:20px;}
+.logo-text{font-size:18px;font-weight:700;}
+.logo-text em{color:var(--accent);font-style:normal;}
+.nav-section{padding:0 12px;margin-bottom:8px;}
+.nav-label{font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);letter-spacing:1px;padding:0 12px;margin-bottom:8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;font-size:14px;color:var(--muted2);cursor:pointer;transition:all .2s;text-decoration:none;margin-bottom:2px;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sidebar-bottom{margin-top:auto;padding:0 12px;}
+.user-card{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;}
+.avatar-lg{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#00b4d8);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#07090f;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-name{font-size:13px;font-weight:600;}
+.user-acc{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;}
+.main{margin-left:240px;flex:1;padding:32px;}
+.page-title{font-size:24px;font-weight:700;margin-bottom:4px;}
+.page-title span{color:var(--accent);}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:32px;}
+
+/* Profile hero */
+.profile-hero{
+  background:linear-gradient(135deg,#0e2a20 0%,#0a1f2e 100%);
+  border:1px solid rgba(0,229,176,0.2);border-radius:24px;
+  padding:32px;display:flex;align-items:center;gap:24px;
+  position:relative;overflow:hidden;margin-bottom:24px;
+  animation:slideUp .5s cubic-bezier(.16,1,.3,1) both;
+}
+.profile-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,176,0.12) 0%,transparent 70%);}
+.avatar-wrap{position:relative;flex-shrink:0;}
+.profile-av{
+  width:90px;height:90px;border-radius:22px;
+  background:linear-gradient(135deg,var(--accent),#00b4d8);
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;font-weight:700;color:#07090f;
+  box-shadow:0 0 30px var(--accent-glow);
+}
+.kyc-badge{
+  position:absolute;bottom:-6px;right:-6px;
+  background:var(--accent);color:#07090f;
+  font-size:9px;font-weight:700;font-family:'Space Mono',monospace;
+  padding:3px 7px;border-radius:20px;border:2px solid var(--bg);
+  white-space:nowrap;
+}
+.profile-info{flex:1;}
+.profile-name{font-size:26px;font-weight:700;margin-bottom:4px;}
+.profile-email{font-size:14px;color:var(--muted2);margin-bottom:12px;}
+.profile-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid;font-family:'Space Mono',monospace;font-weight:700;}
+.chip-green{color:var(--accent);border-color:rgba(0,229,176,0.3);background:var(--accent-dim);}
+.chip-blue{color:var(--blue);border-color:rgba(79,143,255,0.3);background:rgba(79,143,255,0.1);}
+.chip-gold{color:var(--gold);border-color:rgba(240,192,64,0.3);background:rgba(240,192,64,0.1);}
+.profile-actions{display:flex;flex-direction:column;gap:10px;flex-shrink:0;}
+.btn-edit{padding:10px 20px;background:var(--accent);border:none;border-radius:12px;color:#07090f;font-size:13px;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-edit:hover{box-shadow:0 4px 16px var(--accent-glow);transform:translateY(-1px);}
+.btn-outline{padding:10px 20px;background:transparent;border:1.5px solid var(--border);border-radius:12px;color:var(--muted2);font-size:13px;font-weight:500;font-family:'Sora',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-outline:hover{border-color:var(--border-hover);color:var(--text);}
+
+/* Stats row */
+.profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.pstat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;animation:slideUp .5s cubic-bezier(.16,1,.3,1) both;}
+.pstat:nth-child(1){animation-delay:.05s;}
+.pstat:nth-child(2){animation-delay:.08s;}
+.pstat:nth-child(3){animation-delay:.11s;}
+.pstat:nth-child(4){animation-delay:.14s;}
+.pstat-val{font-size:20px;font-weight:700;margin-bottom:4px;}
+.pstat-label{font-size:11px;color:var(--muted);}
+
+/* Main grid */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;animation:slideUp .6s .15s cubic-bezier(.16,1,.3,1) both;}
+.section-title{font-size:15px;font-weight:600;margin-bottom:18px;}
+
+/* Info rows */
+.info-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.info-row:last-child{border-bottom:none;}
+.info-label{font-size:12px;color:var(--muted);}
+.info-val{font-size:13px;font-weight:500;text-align:right;}
+.info-val.mono{font-family:'Space Mono',monospace;font-size:12px;}
+.edit-btn{font-size:11px;color:var(--accent);cursor:pointer;margin-left:10px;transition:opacity .2s;background:none;border:none;font-family:'Sora',sans-serif;flex-shrink:0;}
+.edit-btn:hover{opacity:.7;}
+
+/* Toggle switch */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-info{flex:1;}
+.toggle-title{font-size:13px;font-weight:500;margin-bottom:2px;}
+.toggle-sub{font-size:11px;color:var(--muted);}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0;margin-left:12px;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{
+  position:absolute;inset:0;border-radius:24px;
+  background:var(--surface2);border:1px solid var(--border);
+  cursor:pointer;transition:all .3s;
+}
+.toggle-slider::before{
+  content:'';position:absolute;left:3px;top:3px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--muted);transition:all .3s;
+}
+.toggle input:checked + .toggle-slider{background:var(--accent-dim);border-color:var(--accent);}
+.toggle input:checked + .toggle-slider::before{transform:translateX(20px);background:var(--accent);}
+
+/* Security items */
+.security-item{
+  display:flex;align-items:center;gap:14px;padding:14px 0;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .2s;
+}
+.security-item:last-child{border-bottom:none;padding-bottom:0;}
+.security-item:hover{opacity:.8;}
+.security-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.security-text{flex:1;}
+.security-title{font-size:13px;font-weight:500;margin-bottom:2px;}
+.security-sub{font-size:11px;color:var(--muted);}
+.security-arrow{color:var(--muted);}
+.security-status{font-size:11px;padding:2px 8px;border-radius:20px;}
+.status-on{color:var(--accent);background:var(--accent-dim);}
+.status-off{color:var(--muted);background:var(--surface2);}
+
+/* Documents */
+.doc-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.doc-item:last-child{border-bottom:none;}
+.doc-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.doc-info{flex:1;}
+.doc-name{font-size:13px;font-weight:500;}
+.doc-sub{font-size:11px;color:var(--muted);}
+.doc-status{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:700;}
+.doc-verified{background:var(--accent-dim);color:var(--accent);}
+.doc-pending{background:rgba(240,192,64,0.1);color:var(--gold);}
+
+/* Danger zone */
+.danger-card{background:rgba(255,79,114,0.04);border:1px solid rgba(255,79,114,0.15);border-radius:20px;padding:24px;animation:slideUp .6s .2s cubic-bezier(.16,1,.3,1) both;margin-top:20px;}
+.danger-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,79,114,0.1);}
+.danger-item:last-child{border-bottom:none;}
+.danger-title{font-size:13px;font-weight:500;}
+.danger-sub{font-size:11px;color:var(--muted);}
+.btn-danger{padding:8px 16px;background:transparent;border:1px solid rgba(255,79,114,0.3);border-radius:10px;color:var(--red);font-size:12px;font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:all .2s;}
+.btn-danger:hover{background:rgba(255,79,114,0.1);}
+
+/* Edit modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(7,9,15,0.85);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(8px);}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:32px;width:460px;max-width:90vw;animation:slideUp .3s cubic-bezier(.16,1,.3,1);}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.modal-field{margin-bottom:16px;}
+.modal-field label{font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:8px;}
+.modal-field input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-size:14px;font-family:'Sora',sans-serif;outline:none;transition:border-color .2s;}
+.modal-field input:focus{border-color:var(--accent);}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+.btn-cancel{padding:10px 20px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--muted2);font-size:13px;font-family:'Sora',sans-serif;cursor:pointer;}
+.btn-save{padding:10px 20px;background:var(--accent);border:none;border-radius:10px;color:#07090f;font-size:13px;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;}
+
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div><div class="grid-overlay"></div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">Edit Profile</div>
+    <div class="modal-sub">Update your personal information</div>
+    <div class="modal-field"><label>Full Name</label><input type="text" value="Ramesh Kumar Shrestha"/></div>
+    <div class="modal-field"><label>Email Address</label><input type="email" value="ramesh.shrestha@gmail.com"/></div>
+    <div class="modal-field"><label>Mobile Number</label><input type="tel" value="9800123456"/></div>
+    <div class="modal-field"><label>Address</label><input type="text" value="Kathmandu, Bagmati Province"/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#07090f" stroke-width="2.5" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <div class="logo-text">Smart<em>Bank</em></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">MAIN</div>
+      <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a class="nav-item" href="transfer.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>Transfer</a>
+      <a class="nav-item" href="loan.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Loan / EMI</a>
+      <a class="nav-item active" href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">MORE</div>
+      <a class="nav-item" href="statements.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Statements</a>
+      <a class="nav-item" href="analytics.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>Analytics</a>
+      <a class="nav-item" href="support.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>Support<span class="nav-badge">2</span></a>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-card">
+        <div class="avatar-lg">RK</div>
+        <div class="user-info"><div class="user-name">Ramesh Kumar</div><div class="user-acc">9800123456</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-title">My <span>Profile</span></div>
+    <div class="page-sub">Manage your account information and settings</div>
+
+    <!-- Hero -->
+    <div class="profile-hero">
+      <div class="avatar-wrap">
+        <div class="profile-av">RK</div>
+        <div class="kyc-badge">✓ KYC VERIFIED</div>
+      </div>
+      <div class="profile-info">
+        <div class="profile-name">Ramesh Kumar Shrestha</div>
+        <div class="profile-email">ramesh.shrestha@gmail.com &nbsp;·&nbsp; 9800123456</div>
+        <div class="profile-chips">
+          <span class="chip chip-green">SAVINGS ACCOUNT</span>
+          <span class="chip chip-blue">NRB LICENSED</span>
+          <span class="chip chip-gold">PREMIUM MEMBER</span>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn-edit" onclick="openModal()">Edit Profile</button>
+        <button class="btn-outline" onclick="alert('Downloading profile PDF...')">Download KYC</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="profile-stats">
+      <div class="pstat">
+        <div class="pstat-val" style="color:var(--accent);">NPR 1,24,580</div>
+        <div class="pstat-label">Current Balance</div>
+      </div>
+      <div class="pstat">
+        <div class="pstat-val">247</div>
+        <div class="pstat-label">Total Transactions</div>
+      </div>
+      <div class="pstat">
+        <div class="pstat-val" style="color:var(--gold);">4.8 ★</div>
+        <div class="pstat-label">Credit Score</div>
+      </div>
+      <div class="pstat">
+        <div class="pstat-val">3 yrs</div>
+        <div class="pstat-label">Member Since</div>
+      </div>
+    </div>
+
+    <!-- Main grid -->
+    <div class="profile-grid">
+      <!-- Personal info -->
+      <div class="section-card">
+        <div class="section-title">Personal Information</div>
+        <div class="info-row">
+          <span class="info-label">Full Name</span>
+          <span style="display:flex;align-items:center;"><span class="info-val">Ramesh Kumar Shrestha</span><button class="edit-btn" onclick="openModal()">Edit</button></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Date of Birth</span>
+          <span class="info-val">1992-05-14</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Gender</span>
+          <span class="info-val">Male</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Citizenship No.</span>
+          <span class="info-val mono">KTM-12-34-56789</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Mobile</span>
+          <span style="display:flex;align-items:center;"><span class="info-val mono">9800123456</span><button class="edit-btn" onclick="alert('OTP will be sent to verify new number')">Edit</button></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Email</span>
+          <span style="display:flex;align-items:center;"><span class="info-val">ramesh.shrestha@gmail.com</span><button class="edit-btn" onclick="openModal()">Edit</button></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Address</span>
+          <span class="info-val">Kathmandu, Bagmati</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Occupation</span>
+          <span class="info-val">Software Engineer</span>
+        </div>
+      </div>
+
+      <!-- Account info -->
+      <div class="section-card">
+        <div class="section-title">Account Details</div>
+        <div class="info-row">
+          <span class="info-label">Account Number</span>
+          <span class="info-val mono">9800123456</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Account Type</span>
+          <span class="info-val">Savings Account</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Branch</span>
+          <span class="info-val">Thamel, Kathmandu</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">SWIFT Code</span>
+          <span class="info-val mono">SBKTNPKA</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Interest Rate</span>
+          <span class="info-val" style="color:var(--accent);">4.5% p.a.</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Account Status</span>
+          <span class="info-val"><span style="color:var(--accent);">● Active</span></span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Member Since</span>
+          <span class="info-val">March 2022</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Daily Transfer Limit</span>
+          <span class="info-val">NPR 5,00,000</span>
+        </div>
+      </div>
+
+      <!-- Security settings -->
+      <div class="section-card">
+        <div class="section-title">Security Settings</div>
+        <div class="security-item" onclick="alert('Change password flow would go here')">
+          <div class="security-icon" style="background:rgba(79,143,255,0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f8fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          </div>
+          <div class="security-text">
+            <div class="security-title">Change Password</div>
+            <div class="security-sub">Last changed 45 days ago</div>
+          </div>
+          <span class="security-status status-on">Strong</span>
+          <svg class="security-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="security-item" onclick="alert('MPIN change flow would go here')">
+          <div class="security-icon" style="background:rgba(0,229,176,0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00e5b0" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="security-text">
+            <div class="security-title">Change MPIN</div>
+            <div class="security-sub">6-digit transaction PIN</div>
+          </div>
+          <span class="security-status status-on">Set</span>
+          <svg class="security-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="security-item" onclick="alert('Biometric settings')">
+          <div class="security-icon" style="background:rgba(167,139,250,0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="security-text">
+            <div class="security-title">Biometric Login</div>
+            <div class="security-sub">Face ID / Fingerprint</div>
+          </div>
+          <span class="security-status status-on">Enabled</span>
+          <svg class="security-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="security-item" onclick="alert('Device management')">
+          <div class="security-icon" style="background:rgba(240,192,64,0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f0c040" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          </div>
+          <div class="security-text">
+            <div class="security-title">Registered Devices</div>
+            <div class="security-sub">2 devices linked</div>
+          </div>
+          <span class="security-status status-on">Manage</span>
+          <svg class="security-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="section-card">
+        <div class="section-title">Notifications & Privacy</div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">SMS Alerts</div>
+            <div class="toggle-sub">Transaction & balance alerts via SMS</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Email Notifications</div>
+            <div class="toggle-sub">Monthly statements & updates</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Push Notifications</div>
+            <div class="toggle-sub">Real-time app notifications</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Marketing Emails</div>
+            <div class="toggle-sub">Offers, promotions & new products</div>
+          </div>
+          <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-title">Two-Factor Auth (2FA)</div>
+            <div class="toggle-sub">Extra OTP for all logins</div>
+          </div>
+          <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="section-card" style="margin-top:20px;animation-delay:.2s;">
+      <div class="section-title">KYC Documents</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0;">
+        <div class="doc-item">
+          <div class="doc-icon" style="background:rgba(0,229,176,0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00e5b0" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+          </div>
+          <div class="doc-info">
+            <div class="doc-name">Citizenship Certificate</div>
+            <div class="doc-sub">Uploaded: Jan 15, 2022</div>
+          </div>
+          <span class="doc-status doc-verified">✓ Verified</span>
+        </div>
+        <div class="doc-item">
+          <div class="doc-icon" style="background:rgba(79,143,255,0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4f8fff" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="doc-info">
+            <div class="doc-name">Passport Photo</div>
+            <div class="doc-sub">Uploaded: Jan 15, 2022</div>
+          </div>
+          <span class="doc-status doc-verified">✓ Verified</span>
+        </div>
+        <div class="doc-item">
+          <div class="doc-icon" style="background:rgba(240,192,64,0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f0c040" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="doc-info">
+            <div class="doc-name">PAN Card</div>
+            <div class="doc-sub">Uploaded: Mar 10, 2023</div>
+          </div>
+          <span class="doc-status doc-pending">⏳ Pending</span>
+        </div>
+        <div class="doc-item">
+          <div class="doc-icon" style="background:rgba(167,139,250,0.1);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+          </div>
+          <div class="doc-info">
+            <div class="doc-name">Utility Bill (Address Proof)</div>
+            <div class="doc-sub">Uploaded: Jan 15, 2022</div>
+          </div>
+          <span class="doc-status doc-verified">✓ Verified</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="danger-card">
+      <div style="font-size:15px;font-weight:600;color:var(--red);margin-bottom:16px;">⚠ Danger Zone</div>
+      <div class="danger-item">
+        <div>
+          <div class="danger-title">Freeze Account Temporarily</div>
+          <div class="danger-sub">Block all transactions while keeping your account active</div>
+        </div>
+        <button class="btn-danger" onclick="alert('Account freeze request submitted. Contact branch to unfreeze.')">Freeze Account</button>
+      </div>
+      <div class="danger-item">
+        <div>
+          <div class="danger-title">Close Account</div>
+          <div class="danger-sub">Permanently close this account. This action cannot be undone.</div>
+        </div>
+        <button class="btn-danger" onclick="alert('Please visit your nearest SmartBank branch with valid ID to close your account.')">Request Closure</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function openModal(){document.getElementById('editModal').classList.add('show');}
+function closeModal(){document.getElementById('editModal').classList.remove('show');}
+function saveProfile(){closeModal();setTimeout(()=>alert('Profile updated successfully!'),200);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>

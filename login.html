@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartBank — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07090f;
+  --surface:#0e1420;
+  --surface2:#141c2e;
+  --accent:#00e5b0;
+  --accent-dim:rgba(0,229,176,0.1);
+  --accent-glow:rgba(0,229,176,0.25);
+  --gold:#f0c040;
+  --text:#eef2ff;
+  --muted:#5a6a8a;
+  --muted2:#8896b0;
+  --border:rgba(255,255,255,0.06);
+  --border-hover:rgba(0,229,176,0.4);
+  --red:#ff4f72;
+}
+
+html,body{height:100%;width:100%;}
+
+body{
+  background:var(--bg);
+  font-family:'Sora',sans-serif;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  overflow:hidden;
+  position:relative;
+}
+
+/* animated background */
+.bg-orb{
+  position:fixed;
+  border-radius:50%;
+  filter:blur(80px);
+  pointer-events:none;
+  animation:drift 12s ease-in-out infinite alternate;
+}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(0,229,176,0.08) 0%,transparent 70%);top:-100px;right:-100px;animation-duration:14s;}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(100,80,255,0.07) 0%,transparent 70%);bottom:-80px;left:-80px;animation-duration:10s;animation-direction:alternate-reverse;}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,rgba(240,192,64,0.05) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation-duration:16s;}
+
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1);}
+  100%{transform:translate(30px,20px) scale(1.08);}
+}
+
+/* grid lines */
+.grid-overlay{
+  position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;
+}
+
+/* main card */
+.card{
+  width:440px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:28px;
+  padding:48px 44px;
+  position:relative;
+  z-index:10;
+  animation:slideUp .7s cubic-bezier(.16,1,.3,1) both;
+}
+.card::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:28px;
+  padding:1px;
+  background:linear-gradient(135deg,rgba(0,229,176,0.2),transparent 50%,rgba(100,80,255,0.1));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(32px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* logo */
+.logo-row{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:40px;
+  animation:slideUp .7s .1s cubic-bezier(.16,1,.3,1) both;
+}
+.logo-mark{
+  width:44px;height:44px;
+  background:var(--accent);
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 24px var(--accent-glow);
+}
+.logo-mark svg{width:24px;height:24px;}
+.logo-text{font-size:22px;font-weight:700;letter-spacing:-.5px;}
+.logo-text em{color:var(--accent);font-style:normal;}
+.logo-tag{margin-left:auto;font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);letter-spacing:.5px;background:var(--surface2);padding:4px 10px;border-radius:20px;border:1px solid var(--border);}
+
+/* heading */
+.heading{
+  margin-bottom:32px;
+  animation:slideUp .7s .15s cubic-bezier(.16,1,.3,1) both;
+}
+.heading h1{font-size:28px;font-weight:700;line-height:1.2;margin-bottom:6px;}
+.heading h1 span{color:var(--accent);}
+.heading p{font-size:14px;color:var(--muted2);line-height:1.6;}
+
+/* form */
+.form{animation:slideUp .7s .2s cubic-bezier(.16,1,.3,1) both;}
+
+.field{margin-bottom:18px;position:relative;}
+.field-label{
+  font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;display:block;
+}
+.field-wrap{position:relative;}
+.field-icon{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  color:var(--muted);transition:color .2s;
+  pointer-events:none;
+}
+.field-wrap:focus-within .field-icon{color:var(--accent);}
+.field input{
+  width:100%;
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  padding:14px 16px 14px 46px;
+  color:var(--text);
+  font-size:15px;
+  font-family:'Sora',sans-serif;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.field input:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px var(--accent-dim);
+  background:rgba(0,229,176,0.03);
+}
+.field input::placeholder{color:var(--muted);}
+
+/* password toggle */
+.pw-toggle{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:var(--muted);
+  padding:4px;transition:color .2s;
+}
+.pw-toggle:hover{color:var(--accent);}
+
+/* error */
+.field-error{
+  font-size:12px;color:var(--red);margin-top:6px;
+  display:none;align-items:center;gap:4px;
+}
+.field-error.show{display:flex;}
+
+/* options row */
+.options-row{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;
+}
+.remember{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--muted2);}
+.remember input[type=checkbox]{display:none;}
+.check-box{
+  width:18px;height:18px;border:1.5px solid var(--border);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;
+}
+.remember input:checked + .check-box{background:var(--accent);border-color:var(--accent);}
+.check-box svg{width:10px;height:10px;opacity:0;transition:opacity .15s;}
+.remember input:checked + .check-box svg{opacity:1;}
+.forgot-link{font-size:13px;color:var(--accent);text-decoration:none;cursor:pointer;transition:opacity .2s;}
+.forgot-link:hover{opacity:.7;}
+
+/* buttons */
+.btn-login{
+  width:100%;padding:15px;
+  background:var(--accent);
+  border:none;border-radius:14px;
+  color:#07090f;
+  font-size:15px;font-weight:700;font-family:'Sora',sans-serif;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .15s,box-shadow .2s,opacity .2s;
+  box-shadow:0 4px 20px var(--accent-glow);
+  margin-bottom:14px;
+  position:relative;overflow:hidden;
+}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 8px 30px var(--accent-glow);}
+.btn-login:active{transform:translateY(0);}
+.btn-login .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,0.3);transform:scale(0);animation:ripple .5s linear;pointer-events:none;}
+@keyframes ripple{to{transform:scale(4);opacity:0;}}
+
+.btn-bio{
+  width:100%;padding:13px;
+  background:transparent;
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  color:var(--text);
+  font-size:14px;font-family:'Sora',sans-serif;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:border-color .2s,background .2s;
+}
+.btn-bio:hover{border-color:rgba(100,80,255,0.5);background:rgba(100,80,255,0.05);}
+
+/* divider */
+.divider{
+  display:flex;align-items:center;gap:12px;
+  margin:20px 0;color:var(--muted);font-size:12px;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* footer */
+.footer{
+  text-align:center;margin-top:28px;font-size:13px;color:var(--muted2);
+  animation:slideUp .7s .3s cubic-bezier(.16,1,.3,1) both;
+}
+.footer a{color:var(--accent);text-decoration:none;font-weight:500;cursor:pointer;}
+.footer a:hover{text-decoration:underline;}
+
+/* security badge */
+.security-badge{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-top:20px;font-size:11px;color:var(--muted);
+  animation:slideUp .7s .35s cubic-bezier(.16,1,.3,1) both;
+}
+
+/* loading spinner */
+.spinner{
+  width:18px;height:18px;border:2px solid rgba(7,9,15,0.3);
+  border-top-color:#07090f;border-radius:50%;
+  display:none;animation:spin .6s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* success state */
+.success-overlay{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:100;opacity:0;pointer-events:none;
+  transition:opacity .4s;
+}
+.success-overlay.show{opacity:1;pointer-events:all;}
+.success-icon{
+  width:80px;height:80px;background:var(--accent-dim);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;
+  animation:popIn .5s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+.success-overlay h2{font-size:22px;font-weight:700;margin-bottom:8px;}
+.success-overlay p{font-size:14px;color:var(--muted2);}
+
+@media(max-width:480px){
+  .card{width:100%;min-height:100vh;border-radius:0;padding:40px 28px;}
+}
+</style>
+</head>
+<body>
+
+<!-- background -->
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+<div class="bg-orb orb3"></div>
+<div class="grid-overlay"></div>
+
+<!-- success overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00e5b0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2>Login Successful!</h2>
+  <p>Redirecting to your dashboard...</p>
+</div>
+
+<!-- card -->
+<div class="card">
+
+  <!-- logo -->
+  <div class="logo-row">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#07090f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <div class="logo-text">Smart<em>Bank</em></div>
+    <div class="logo-tag">NEPAL</div>
+  </div>
+
+  <!-- heading -->
+  <div class="heading">
+    <h1>Welcome <span>back.</span></h1>
+    <p>Sign in to manage your accounts, transfers, and quick loans securely.</p>
+  </div>
+
+  <!-- form -->
+  <div class="form">
+
+    <div class="field">
+      <label class="field-label">Account Number / Username</label>
+      <div class="field-wrap">
+        <span class="field-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <input id="username" type="text" placeholder="e.g. 9800012345 or username" autocomplete="username"/>
+      </div>
+      <div class="field-error" id="usernameError">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Please enter your account number
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Password / MPIN</label>
+      <div class="field-wrap">
+        <span class="field-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        </span>
+        <input id="password" type="password" placeholder="Enter your password or MPIN" autocomplete="current-password"/>
+        <button class="pw-toggle" type="button" onclick="togglePw()" id="pwToggle" aria-label="Show password">
+          <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="field-error" id="passwordError">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Please enter your password
+      </div>
+    </div>
+
+    <div class="options-row">
+      <label class="remember">
+        <input type="checkbox" id="rememberMe"/>
+        <span class="check-box">
+          <svg viewBox="0 0 12 12" fill="none" stroke="#07090f" stroke-width="2.5" stroke-linecap="round"><polyline points="2 6 5 9 10 3"/></svg>
+        </span>
+        Remember me
+      </label>
+      <a class="forgot-link" href="support.html">Forgot password?</a>
+    </div>
+
+    <button class="btn-login" id="loginBtn" onclick="handleLogin(event)">
+      <span id="btnText">Sign In</span>
+      <svg id="btnArrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      <div class="spinner" id="spinner"></div>
+    </button>
+
+    <div class="divider">or</div>
+
+    <button class="btn-bio">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Login with Biometrics / Face ID
+    </button>
+
+  </div>
+
+  <div class="footer">
+    Don't have an account? <a href="register.html">Open a new account</a>
+  </div>
+
+  <div class="security-badge">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    256-bit SSL encrypted &nbsp;·&nbsp; NRB licensed &nbsp;·&nbsp; Safe & secure
+  </div>
+
+</div>
+
+<script>
+function togglePw(){
+  const pw=document.getElementById('password');
+  const icon=document.getElementById('eyeIcon');
+  if(pw.type==='password'){
+    pw.type='text';
+    icon.innerHTML='<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23" stroke-linecap="round"/>';
+  } else {
+    pw.type='password';
+    icon.innerHTML='<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+}
+
+async function handleLogin(e){
+  const btn=document.getElementById('loginBtn');
+  const ripple=document.createElement('span');
+  ripple.className='ripple';
+  const rect=btn.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height)*2;
+  ripple.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+  btn.appendChild(ripple);
+  setTimeout(()=>ripple.remove(),600);
+
+  const user=document.getElementById('username').value.trim();
+  const pass=document.getElementById('password').value.trim();
+  let valid=true;
+
+  document.getElementById('usernameError').classList.remove('show');
+  document.getElementById('passwordError').classList.remove('show');
+
+  if(!user){document.getElementById('usernameError').classList.add('show');valid=false;}
+  if(!pass){document.getElementById('passwordError').classList.add('show');valid=false;}
+  if(!valid) return;
+
+  // loading state
+  document.getElementById('btnText').textContent='Signing in...';
+  document.getElementById('btnArrow').style.display='none';
+  document.getElementById('spinner').style.display='block';
+  btn.style.opacity='.8';btn.style.pointerEvents='none';
+
+  try{
+    const res = await fetch('api.php?action=login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:user,password:pass})
+    });
+    const data = await res.json();
+    if(!data.ok){ throw new Error(data.error || 'Login failed'); }
+    document.getElementById('successOverlay').classList.add('show');
+    setTimeout(()=>{ window.location.href='dashboard.html'; },1000);
+  }catch(err){
+    alert(err.message || 'Login failed');
+    document.getElementById('btnText').textContent='Sign In';
+    document.getElementById('btnArrow').style.display='';
+    document.getElementById('spinner').style.display='none';
+    btn.style.opacity='';btn.style.pointerEvents='';
+  }
+}
+
+// Enter key support
+document.addEventListener('keydown',e=>{if(e.key==='Enter') handleLogin({clientX:0,clientY:0});});
+</script>
+</body>
+</html>
