@@ -331,16 +331,16 @@ html,body{min-height:100%;font-family:'Sora',sans-serif;background:var(--bg);col
       <div class="balance-top">
         <div>
           <div class="balance-label">TOTAL BALANCE</div>
-          <div class="balance-amount"><span class="currency">NPR</span><span id="balanceDisplay">1,24,580</span></div>
+          <div class="balance-amount"><span class="currency">NPR</span><span id="balanceDisplay">0</span></div>
           <div class="balance-change">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-            +NPR 8,200 this month
+            <span id="balanceChangeText">Loading...</span>
           </div>
         </div>
         <div class="acc-chip">
           <div class="acc-chip-label">ACCOUNT NO.</div>
-          <div class="acc-chip-num">9800 1234 56</div>
-          <div class="acc-chip-type" style="margin-top:4px;">Savings Account</div>
+          <div class="acc-chip-num" id="accChipNum">—</div>
+          <div class="acc-chip-type" id="accChipType" style="margin-top:4px;">Savings Account</div>
         </div>
       </div>
       <div class="balance-actions">
@@ -348,11 +348,11 @@ html,body{min-height:100%;font-family:'Sora',sans-serif;background:var(--bg);col
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           Send Money
         </a>
-        <a class="bal-btn bal-btn-secondary" href="support.html">
+        <a class="bal-btn bal-btn-secondary" href="#">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Add Money
         </a>
-        <a class="bal-btn bal-btn-secondary" href="support.html">
+        <a class="bal-btn bal-btn-secondary" href="#">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           Pay Bills
         </a>
@@ -365,7 +365,7 @@ html,body{min-height:100%;font-family:'Sora',sans-serif;background:var(--bg);col
         <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></div>
         <div class="qa-label">Transfer</div>
       </a>
-      <a class="qa-btn" href="support.html">
+      <a class="qa-btn" href="#">
         <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
         <div class="qa-label">Pay Bills</div>
       </a>
@@ -373,7 +373,7 @@ html,body{min-height:100%;font-family:'Sora',sans-serif;background:var(--bg);col
         <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
         <div class="qa-label">Loan / EMI</div>
       </a>
-      <a class="qa-btn" href="support.html">
+      <a class="qa-btn" href="#">
         <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
         <div class="qa-label">Cards</div>
       </a>
@@ -407,7 +407,7 @@ html,body{min-height:100%;font-family:'Sora',sans-serif;background:var(--bg);col
       <div class="section-card">
         <div class="section-header">
           <div class="section-title">Recent Transactions</div>
-          <a class="see-all" href="statements.html">See all →</a>
+          <a class="see-all" href="#">See all →</a>
         </div>
 
         <div class="txn-item">

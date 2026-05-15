@@ -1247,35 +1247,41 @@
             btn.disabled = true;
             try {
                 const payload = {
-                    firstName: g('firstName'),
-                    lastName: g('lastName'),
+                    full_name: (g('firstName') + ' ' + g('lastName')).trim(),
                     email: g('email'),
                     mobile: g('mobile'),
-                    address: g('address'),
-                    accountType: g('accountType'),
                     password: g('password'),
                     mpin: g('mpin'),
-                    deposit: g('deposit')
+                    account_type: g('accountType'),
+                    address: g('address'),
+                    deposit: Number(g('deposit') || 0)
                 };
                 const res = await fetch('api.php?action=register', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
-                if (!data.ok) throw new Error(data.error || 'Registration failed');
-                const accNo = data.accountNo;
+                if (!data.ok) {
+                    showError(data.message || 'Unable to create account');
+                    btn.disabled = false;
+                    document.getElementById('submitText').textContent = 'Create Account';
+                    document.getElementById('submitSpinner').style.display = 'none';
+                    document.getElementById('submitIcon').style.display = '';
+                    return;
+                }
+                const accNo = data.account_no;
                 document.getElementById('generatedAccount').textContent = accNo;
                 document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
                 document.getElementById('successScreen').classList.add('show');
                 document.querySelectorAll('.step-circle').forEach(c => { c.classList.add('done'); c.classList.remove('active'); c.innerHTML = '✓'; });
                 document.querySelectorAll('.step-line').forEach(l => l.classList.add('done'));
             } catch (err) {
-                showError(err.message || 'Registration failed');
+                showError('Server error. Please run setup.php and try again.');
+                btn.disabled = false;
                 document.getElementById('submitText').textContent = 'Create Account';
                 document.getElementById('submitSpinner').style.display = 'none';
                 document.getElementById('submitIcon').style.display = '';
-                btn.disabled = false;
             }
         }
     </script>

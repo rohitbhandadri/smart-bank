@@ -1,45 +1,26 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Analytics</title>
-  <style>
-    body{font-family:Arial,sans-serif;background:#0b1020;color:#eef;margin:0;padding:24px}
-    .card{background:#131b31;border:1px solid #233253;border-radius:12px;padding:16px;max-width:720px}
-    .row{display:flex;justify-content:space-between;border-bottom:1px solid #243252;padding:8px 0}
-    .row:last-child{border-bottom:none}
-    a{color:#8fd3ff}
-  </style>
+  <style>body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 12px}.card{border:1px solid #ddd;border-radius:10px;padding:12px;margin:12px 0}</style>
 </head>
 <body>
   <h2>Analytics</h2>
   <p><a href="dashboard.html">Back to dashboard</a></p>
-  <div class="card">
-    <div class="row"><span>Total Transfers</span><strong id="txCount">-</strong></div>
-    <div class="row"><span>Total Outgoing</span><strong id="totalOut">-</strong></div>
-    <div class="row"><span>Bank Transfers</span><strong id="bankCount">0</strong></div>
-    <div class="row"><span>Mobile Transfers</span><strong id="mobileCount">0</strong></div>
-    <div class="row"><span>QR Payments</span><strong id="qrCount">0</strong></div>
-  </div>
+  <div class="card">Total transfer: <strong id="t1">-</strong></div>
+  <div class="card">Total charges: <strong id="t2">-</strong></div>
+  <div class="card">Loan applications: <strong id="t3">-</strong></div>
+  <div class="card">Support tickets: <strong id="t4">-</strong></div>
   <script>
-    async function load(){
-      try{
-        const res=await fetch('api.php?action=analytics');
-        const data=await res.json();
-        if(!data.ok){ throw new Error(data.error || 'Cannot load analytics'); }
-        document.getElementById('txCount').textContent=data.summary.tx_count;
-        document.getElementById('totalOut').textContent='NPR '+Number(data.summary.total_out).toLocaleString('en-IN');
-        const counts={bank:0,mobile:0,qr:0};
-        data.modes.forEach(m=>counts[m.mode]=m.c);
-        document.getElementById('bankCount').textContent=counts.bank||0;
-        document.getElementById('mobileCount').textContent=counts.mobile||0;
-        document.getElementById('qrCount').textContent=counts.qr||0;
-      }catch(err){
-        document.querySelector('.card').innerHTML='<p>'+ (err.message||'Failed') +'</p>';
-      }
-    }
-    load();
+    fetch('api.php?action=analytics').then(r=>r.json()).then(d=>{
+      if(!d.ok){alert(d.message||'Unable to load analytics');return;}
+      document.getElementById('t1').textContent='NPR '+Number(d.stats.total_transfer).toLocaleString();
+      document.getElementById('t2').textContent='NPR '+Number(d.stats.total_fees).toLocaleString();
+      document.getElementById('t3').textContent=d.stats.loan_count;
+      document.getElementById('t4').textContent=d.stats.ticket_count;
+    });
   </script>
 </body>
 </html>

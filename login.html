@@ -347,7 +347,7 @@ body{
         </span>
         Remember me
       </label>
-      <a class="forgot-link" href="support.html">Forgot password?</a>
+  <a class="forgot-link" href="support.html">Forgot password?</a>
     </div>
 
     <button class="btn-login" id="loginBtn" onclick="handleLogin(event)">
@@ -416,18 +416,25 @@ async function handleLogin(e){
   document.getElementById('spinner').style.display='block';
   btn.style.opacity='.8';btn.style.pointerEvents='none';
 
-  try{
-    const res = await fetch('api.php?action=login',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({username:user,password:pass})
+  try {
+    const res = await fetch('api.php?action=login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({identifier: user, password: pass})
     });
     const data = await res.json();
-    if(!data.ok){ throw new Error(data.error || 'Login failed'); }
+    if (!data.ok) {
+      alert(data.message || 'Login failed');
+      document.getElementById('btnText').textContent='Sign In';
+      document.getElementById('btnArrow').style.display='';
+      document.getElementById('spinner').style.display='none';
+      btn.style.opacity='';btn.style.pointerEvents='';
+      return;
+    }
     document.getElementById('successOverlay').classList.add('show');
-    setTimeout(()=>{ window.location.href='dashboard.html'; },1000);
-  }catch(err){
-    alert(err.message || 'Login failed');
+    setTimeout(()=>window.location.href='dashboard.html',1200);
+  } catch (err) {
+    alert('Unable to login. Please check server setup.');
     document.getElementById('btnText').textContent='Sign In';
     document.getElementById('btnArrow').style.display='';
     document.getElementById('spinner').style.display='none';

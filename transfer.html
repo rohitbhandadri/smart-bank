@@ -406,7 +406,7 @@ html,body{min-height:100%;font-family:'Sora',sans-serif;background:var(--bg);col
 <script>
 let selectedRecipient = null;
 let mpinValue = '';
-let transferMode = 'bank';
+let currentTransferType = 'bank';
 
 const contacts = [
   {name:'Suman Thapa',bank:'Nabil Bank',init:'ST',color:'#00e5b0,#00b4d8'},
@@ -471,15 +471,20 @@ document.getElementById('mpinDots').addEventListener('click', () => {
 function switchTab(btn, type) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
-  transferMode = type;
+  currentTransferType = type;
+  if (type === 'qr' && !selectedRecipient) {
+    selectedRecipient = {name: 'QR Merchant', bank: 'QR Payment Network', init: 'QR', color: '#00e5b0,#00b4d8'};
+    document.getElementById('recName').textContent = selectedRecipient.name;
+    document.getElementById('recBank').textContent = selectedRecipient.bank + ' • Scan-based payment';
+    document.getElementById('recAv').textContent = selectedRecipient.init;
+    document.getElementById('recAv').style.background = 'linear-gradient(135deg,#00e5b0,#00b4d8)';
+    document.getElementById('recipientCard').classList.add('show');
+  }
 }
 
 async function handleTransfer() {
   const amt = parseFloat(document.getElementById('amountInput').value) || 0;
-  if (!selectedRecipient && transferMode !== 'qr') { alert('Please select a recipient'); return; }
-  if (!selectedRecipient && transferMode === 'qr') {
-    selectedRecipient = { name: 'QR Merchant', bank: 'QR Payment', init: 'QR', color:'#00e5b0,#00b4d8' };
-  }
+  if (!selectedRecipient) { alert('Please select a recipient'); return; }
   if (amt <= 0) { alert('Please enter an amount'); return; }
   if (mpinValue.length !== 6) { alert('Please enter your 6-digit MPIN'); return; }
 
@@ -488,35 +493,35 @@ async function handleTransfer() {
   document.getElementById('spinner').style.display = 'block';
   document.getElementById('submitBtn').disabled = true;
 
+  const feeText = document.getElementById('sumFee').textContent.replace(/[^\d.]/g, '');
+  const vatText = document.getElementById('sumVat').textContent.replace(/[^\d.]/g, '');
   try {
-    const fee = parseFloat((document.getElementById('sumFee').textContent || '0').replace(/[^\d.-]/g,'')) || 0;
-    const vat = parseFloat((document.getElementById('sumVat').textContent || '0').replace(/[^\d.-]/g,'')) || 0;
-    const res = await fetch('api.php?action=transfer',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        recipientName:selectedRecipient.name,
-        recipientBank:selectedRecipient.bank,
-        amount:amt,
-        fee:fee,
-        vat:vat,
-        purpose:document.getElementById('purpose').value,
-        remarks:document.getElementById('remarks').value,
-        mode:transferMode
+    const res = await fetch('api.php?action=transfer_create', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        recipient_name: selectedRecipient.name,
+        recipient_bank: selectedRecipient.bank,
+        transfer_type: currentTransferType,
+        amount: amt,
+        fee: Number(feeText || 0),
+        vat: Number(vatText || 0),
+        purpose: document.getElementById('purpose').value,
+        remarks: document.getElementById('remarks').value
       })
     });
     const data = await res.json();
-    if(!data.ok){ throw new Error(data.error || 'Transfer failed'); }
-    const ref = data.refNo;
+    if (!data.ok) {
+      alert(data.message || 'Transfer failed.');
+      closeSucessOverlay();
+      return;
+    }
     document.getElementById('successMsg').textContent = `NPR ${amt.toLocaleString('en-IN')} sent to ${selectedRecipient.name}`;
-    document.getElementById('successRef').textContent = 'REF: ' + ref;
+    document.getElementById('successRef').textContent = 'REF: ' + data.reference;
     document.getElementById('successOverlay').classList.add('show');
-  } catch(err){
-    alert(err.message || 'Transfer failed');
-    document.getElementById('btnText').textContent = 'Confirm Transfer';
-    document.getElementById('btnArrow').style.display = '';
-    document.getElementById('spinner').style.display = 'none';
-    document.getElementById('submitBtn').disabled = false;
+  } catch (err) {
+    alert('Server error during transfer.');
+    closeSucessOverlay();
   }
 }
 

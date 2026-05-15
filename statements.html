@@ -1,47 +1,82 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Statements</title>
   <style>
-    body{font-family:Arial,sans-serif;background:#0b1020;color:#eef;margin:0;padding:24px}
-    table{width:100%;border-collapse:collapse;background:#131b31;border:1px solid #233253}
-    th,td{padding:10px;border-bottom:1px solid #22314f;text-align:left;font-size:13px}
-    th{color:#9db}
-    a{color:#8fd3ff}
+    body{font-family:Arial,sans-serif;max-width:1000px;margin:30px auto;padding:0 12px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #ddd;padding:10px;text-align:left;font-size:14px}
+    th{text-transform:uppercase;font-size:12px;color:#555}
+    .credit{color:#0a7f44;font-weight:600}
+    .debit{color:#b00020;font-weight:600}
+    .balance{font-size:18px;margin:12px 0 20px}
   </style>
 </head>
 <body>
   <h2>Statements</h2>
   <p><a href="dashboard.html">Back to dashboard</a></p>
+  <p class="balance">Current balance: <strong id="balance">—</strong></p>
   <table>
-    <thead><tr><th>Date</th><th>Recipient</th><th>Bank</th><th>Mode</th><th>Amount</th><th>Total Debit</th><th>Ref</th></tr></thead>
-    <tbody id="rows"><tr><td colspan="7">Loading...</td></tr></tbody>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Description</th>
+        <th>Counterparty</th>
+        <th>Account</th>
+        <th>Amount</th>
+        <th>Reference</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
   </table>
   <script>
-    async function load(){
-      const tbody=document.getElementById('rows');
-      try{
-        const res=await fetch('api.php?action=statements');
-        const data=await res.json();
-        if(!data.ok){ throw new Error(data.error||'Cannot load statements'); }
-        if(!data.items.length){ tbody.innerHTML='<tr><td colspan="7">No statement records found.</td></tr>'; return; }
-        tbody.innerHTML=data.items.map(i=>`<tr>
-          <td>${new Date(i.created_at).toLocaleString()}</td>
-          <td>${i.recipient_name}</td>
-          <td>${i.recipient_bank}</td>
-          <td>${i.mode}</td>
-          <td>NPR ${Number(i.amount).toLocaleString('en-IN')}</td>
-          <td>NPR ${Number(i.total_debit).toLocaleString('en-IN')}</td>
-          <td>${i.ref_no}</td>
-        </tr>`).join('');
-      }catch(err){
-        tbody.innerHTML='<tr><td colspan="7">'+(err.message||'Failed')+'</td></tr>';
-      }
+    function esc(v) {
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
-    load();
+
+    fetch('api.php?action=statements', { credentials: 'same-origin' })
+      .then(r => r.json())
+      .then(d => {
+        if (!d.ok) {
+          if (d.message && d.message.toLowerCase().includes('login')) {
+            window.location.href = 'login.html';
+            return;
+          }
+          document.getElementById('rows').innerHTML =
+            '<tr><td colspan="7">' + esc(d.message || 'No data') + '</td></tr>';
+          return;
+        }
+
+        if (typeof d.balance === 'number') {
+          document.getElementById('balance').textContent =
+            'NPR ' + Number(d.balance).toLocaleString('en-IN');
+        }
+
+        const html = (d.rows || []).map(x => {
+          const isCredit = x.txn_type === 'credit';
+          const cls = isCredit ? 'credit' : 'debit';
+          const sign = isCredit ? '+' : '-';
+          return `<tr>
+            <td>${esc(x.created_at)}</td>
+            <td>${isCredit ? 'Credit' : 'Debit'}</td>
+            <td>${esc(x.description)}</td>
+            <td>${esc(x.counterparty_name || '—')}</td>
+            <td>${esc(x.counterparty_account || '—')}</td>
+            <td class="${cls}">${sign} NPR ${Number(x.amount || 0).toLocaleString('en-IN')}</td>
+            <td>${esc(x.reference_no || '—')}</td>
+          </tr>`;
+        }).join('');
+
+        document.getElementById('rows').innerHTML =
+          html || '<tr><td colspan="7">No transactions yet</td></tr>';
+      })
+      .catch(() => {
+        document.getElementById('rows').innerHTML =
+          '<tr><td colspan="7">Error loading statements</td></tr>';
+      });
   </script>
 </body>
 </html>
-

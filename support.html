@@ -1,49 +1,24 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Support</title>
-  <style>
-    body{font-family:Arial,sans-serif;background:#0b1020;color:#eef;margin:0;padding:24px}
-    .card{background:#131b31;border:1px solid #233253;border-radius:12px;padding:16px;max-width:720px}
-    label{display:block;margin:8px 0 4px;color:#9db}
-    input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #2d3c5f;background:#0f1730;color:#eef}
-    button{margin-top:10px;padding:10px 14px;background:#00e5b0;border:none;border-radius:8px;color:#022;font-weight:700;cursor:pointer}
-    a{color:#8fd3ff}
-  </style>
+  <style>body{font-family:Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 12px}input,textarea,button{width:100%;padding:10px;margin:8px 0}button{cursor:pointer}</style>
 </head>
 <body>
   <h2>Support</h2>
   <p><a href="dashboard.html">Back to dashboard</a></p>
-  <div class="card">
-    <label>Subject</label>
-    <input id="subject" placeholder="Issue subject">
-    <label>Message</label>
-    <textarea id="message" rows="6" placeholder="Describe your issue"></textarea>
-    <button onclick="submitTicket()">Submit Ticket</button>
-    <p id="status"></p>
-  </div>
+  <input id="subject" placeholder="Subject">
+  <textarea id="message" rows="6" placeholder="Describe your issue"></textarea>
+  <button onclick="submitTicket()">Submit Ticket</button>
+  <p id="out"></p>
   <script>
     async function submitTicket(){
-      const subject=document.getElementById('subject').value.trim();
-      const message=document.getElementById('message').value.trim();
-      const status=document.getElementById('status');
-      if(!subject || !message){ status.textContent='Please fill all fields.'; return; }
-      try{
-        const res=await fetch('api.php?action=support',{
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({subject,message})
-        });
-        const data=await res.json();
-        if(!data.ok){ throw new Error(data.error||'Submission failed'); }
-        status.textContent='Ticket submitted successfully.';
-        document.getElementById('subject').value='';
-        document.getElementById('message').value='';
-      }catch(err){
-        status.textContent=err.message||'Submission failed';
-      }
+      const payload={subject:document.getElementById('subject').value.trim(),message:document.getElementById('message').value.trim()};
+      const res=await fetch('api.php?action=support_create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const data=await res.json();
+      document.getElementById('out').textContent=data.message||'Done';
     }
   </script>
 </body>

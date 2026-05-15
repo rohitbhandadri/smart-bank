@@ -259,7 +259,7 @@ input[type=range]::-webkit-slider-thumb{
             <div id="interestBar" style="background:var(--red);flex:1;border-radius:0 5px 5px 0;"></div>
           </div>
         </div>
-        <button style="width:100%;margin-top:16px;padding:12px;background:var(--accent);border:none;border-radius:12px;color:#07090f;font-size:14px;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;" onclick="submitLoanApplication('custom')">
+        <button style="width:100%;margin-top:16px;padding:12px;background:var(--accent);border:none;border-radius:12px;color:#07090f;font-size:14px;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;" onclick="applyCurrentLoan()">
           Apply for This Loan →
         </button>
       </div>
@@ -289,7 +289,7 @@ input[type=range]::-webkit-slider-thumb{
     <!-- Apply for new loan -->
     <div style="font-size:15px;font-weight:600;margin-top:28px;margin-bottom:14px;">Apply for a New Loan</div>
     <div class="apply-grid">
-      <div class="apply-card" onclick="submitLoanApplication('home')">
+      <div class="apply-card" onclick="applyLoanType('Home Loan')">
         <div class="apply-icon" style="background:rgba(79,143,255,0.15);">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4f8fff" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </div>
@@ -297,7 +297,7 @@ input[type=range]::-webkit-slider-thumb{
         <div class="apply-rate">From <span>8.5% p.a.</span></div>
         <div class="apply-btn-text">Apply now →</div>
       </div>
-      <div class="apply-card" style="animation-delay:.05s;" onclick="submitLoanApplication('personal')">
+      <div class="apply-card" style="animation-delay:.05s;" onclick="applyLoanType('Personal Loan')">
         <div class="apply-icon" style="background:rgba(167,139,250,0.15);">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
@@ -305,7 +305,7 @@ input[type=range]::-webkit-slider-thumb{
         <div class="apply-rate">From <span>12% p.a.</span></div>
         <div class="apply-btn-text">Apply now →</div>
       </div>
-      <div class="apply-card" style="animation-delay:.1s;" onclick="submitLoanApplication('vehicle')">
+      <div class="apply-card" style="animation-delay:.1s;" onclick="applyLoanType('Vehicle Loan')">
         <div class="apply-icon" style="background:rgba(240,192,64,0.15);">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f0c040" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
         </div>
@@ -375,25 +375,21 @@ function buildSchedule() {
 calcEMI();
 buildSchedule();
 
-async function submitLoanApplication(type) {
-  const payload = {
-    loanType: type,
-    amount: parseFloat(document.getElementById('loanAmt').value),
-    annualRate: parseFloat(document.getElementById('rateSlider').value),
-    tenureMonths: parseInt(document.getElementById('tenureSlider').value, 10)
-  };
-  try {
-    const res = await fetch('api.php?action=loan_apply',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if(!data.ok){ throw new Error(data.error || 'Loan application failed'); }
-    alert('Loan application submitted successfully.');
-  } catch(err) {
-    alert(err.message || 'Loan application failed');
-  }
+async function applyLoanType(loanType) {
+  const amount = parseFloat(document.getElementById('loanAmt').value);
+  const annualRate = parseFloat(document.getElementById('rateSlider').value);
+  const tenureMonths = parseInt(document.getElementById('tenureSlider').value, 10);
+  const res = await fetch('api.php?action=loan_apply', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({loan_type: loanType, amount, annual_rate: annualRate, tenure_months: tenureMonths})
+  });
+  const data = await res.json();
+  alert(data.message || (data.ok ? 'Loan application submitted.' : 'Unable to submit loan application.'));
+}
+
+function applyCurrentLoan() {
+  applyLoanType('Custom Loan');
 }
 </script>
 </body>
